@@ -1353,7 +1353,7 @@
 </head>
 <body>
 
-  <div id="build-timestamp">Built 2026-12-04 16:41:58</div>
+  <div id="build-timestamp">Built 2026-12-04 18:11:34</div>
 
   <div id="status-banner"></div>
 
@@ -2634,7 +2634,9 @@
           if (close && started) ctx.closePath();
         }
 
+        var labelsOn = true;
         function drawTag(it, us) {
+          if (!labelsOn) return;
           var label = it.props && (it.props.name || it.props.label || it.props.Name);
           if (!us.length) return;
           if (!label) label = '';
@@ -2653,6 +2655,7 @@
         layers.forEach(function (layer) {
           if (!layer.visible) return;
           if (layer.stops && layer.stops.length && layer.stops.indexOf(pose.stop) < 0) return;
+          labelsOn = layer.labels !== false;
           var pr = layer.proj[side];
           if (!pr || pr.key !== key) pr = layer.proj[side] = { key: key, items: projectLayer(layer, pose) };
           var maxD = layer.max_dist != null ? layer.max_dist : 300;
@@ -2663,6 +2666,7 @@
           pr.items.forEach(function (it) {
             if (it.minD > maxD) return;
             if (it.props && it.props._hidden) return;
+            if (it.props && it.props.only_stops && it.props.only_stops.length && it.props.only_stops.indexOf(pose.stop) < 0) return;
             var pp = it.props || {};
             var stroke = pp.stroke || color;
             var fa = pp['fill-opacity'] != null ? Number(pp['fill-opacity']) : fillA;
@@ -2677,6 +2681,7 @@
               if (dotf(u) <= EPS) return;
               var p = toScreen(u);
               if (!p) return;
+              if (pp.text && !labelsOn && !probe) return;
               if (pp.text) {
                 var tfs = (pp['font-size'] != null ? Number(pp['font-size']) : 16) * LS, ttx = String(pp.name || pp.label || '');
                 ctx.font = 'bold ' + tfs + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -2692,7 +2697,7 @@
               if (sel) { ctx.beginPath(); ctx.arc(p[0], p[1], (pr_ + 5) * LS, 0, Math.PI * 2); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3 * LS; ctx.stroke(); ctx.strokeStyle = stroke; ctx.lineWidth = lw * LS; }
               ctx.beginPath(); ctx.arc(p[0], p[1], pr_ * LS, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
               var label = it.props.label || it.props.name || it.props.Name;
-              if (label) {
+              if (label && labelsOn) {
                 ctx.font = 'bold ' + (12 * LS) + 'px sans-serif'; ctx.textBaseline = 'middle';
                 ctx.lineWidth = 3 * LS; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.strokeText(String(label), p[0] + (pr_ + 5) * LS, p[1]);
                 ctx.fillStyle = '#ffffff'; ctx.fillText(String(label), p[0] + (pr_ + 5) * LS, p[1]);
@@ -2941,7 +2946,7 @@
         if (r.err) { say(r.err); return; }
         if (drawSide !== side) { cur = []; drawSide = side; }
         say(r.dist.toFixed(1) + ' m from the camera');
-        if (drawMode === 'point' || drawMode === 'text') { var pp0 = newProps(drawMode === 'text' ? 'Text' : 'Point'); if (drawMode === 'text') { pp0.text = true; pp0.name = 'Text'; pp0['font-size'] = 16; pp0.stroke = '#ffffff'; focusLast = true; } pp0._from = fromPose(); drawn.push({ type: 'Feature', properties: pp0, geometry: { type: 'Point', coordinates: r.pt } }); renderList(); }
+        if (drawMode === 'point' || drawMode === 'text') { var pp0 = newProps(drawMode === 'text' ? 'Text' : 'Point'); if (drawMode === 'text') { pp0.text = true; pp0.name = 'Text'; pp0['font-size'] = 16; pp0.stroke = '#ffffff'; focusLast = true; var st0 = sides[side] && sides[side].pose && sides[side].pose.stop; if (st0) pp0.only_stops = [st0]; } pp0._from = fromPose(); drawn.push({ type: 'Feature', properties: pp0, geometry: { type: 'Point', coordinates: r.pt } }); renderList(); }
         else { var last = cur[cur.length - 1]; if (!last || Math.abs(last[0] - r.pt[0]) + Math.abs(last[1] - r.pt[1]) > 1e-8) cur.push(r.pt); }
         rebuildDrawn();
       }
@@ -2959,7 +2964,7 @@
           document.body.appendChild(tb);
         }
         tb.innerHTML = '';
-        tb.style.display = drawMode ? 'flex' : 'none';
+        tb.style.display = (drawMode && !(onLocalPreviewHost && document.getElementById('overlay-edit-host'))) ? 'flex' : 'none';
         if (!drawMode) { tbHint = null; return; }
         [['point', 'Point'], ['line', 'Line'], ['polygon', 'Polygon'], ['text', 'Text']].forEach(function (m) {
           var b = document.createElement('button'); b.type = 'button'; b.textContent = m[1];
@@ -3002,6 +3007,12 @@
         }) };
       }
       function slugOf(t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); }
+      function mapLinkFor() {
+        if (editing && editing.map_link) return editing.map_link;
+        var reg = mapReg(); if (!reg || !drawn.length) return null;
+        var g = drawn[0].properties && drawn[0].properties.group;
+        return g && drawn.every(function (f) { return f.properties && f.properties.group === g; }) && reg[g] ? g : null;
+      }
       function saveToTour(nameBox, scope) {
         if (!drawn.length) { say('Nothing to save yet.'); return; }
         var label = String(nameBox.value || '').replace(/[^A-Za-z0-9 _\-().,]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Drawing';
@@ -3019,15 +3030,15 @@
         say('Saving...');
         fetch('/__save_pano_overlay', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: file, label: label, color: (drawn[0].properties && drawn[0].properties.stroke) || '#00e5ff', stops: stopsUsed,
-                                 replace_url: editing && editing.url !== url ? editing.url : null, geojson: exportFC() }) })
+                                 replace_url: editing && editing.url !== url ? editing.url : null, map_link: mapLinkFor(), geojson: exportFC() }) })
           .then(function (r) { if (!r.ok) throw new Error('server said ' + r.status); return r.json(); })
           .then(function (j) {
             // The shapes now live in the saved layer: clear the editable list and show the saved copy in its place.
             var gone = [j.url]; if (editing && editing.url) gone.push(editing.url);
             layers.slice().forEach(function (l) { if (gone.indexOf(l.url) >= 0) layers.splice(layers.indexOf(l), 1); });
-            drawn = []; cur = []; kindCount = {}; editing = null; saveNameVal = 'Drawing'; saveScopeVal = 'all'; selectedProps = null; hidePopup();
+            drawn = []; cur = []; kindCount = {}; editing = null; saveNameVal = 'Drawing'; saveScopeVal = 'this'; selectedProps = null; hidePopup();
             rebuildDrawn();
-            addLayer({ label: label, url: j.url, color: '#00e5ff', fill: 0.25, width: 3, max_dist: 1000, z_offset: 0, default_on: true, stops: stopsUsed || undefined })
+            addLayer({ label: label, url: j.url, color: '#00e5ff', fill: 0.25, width: 3, max_dist: 1000, z_offset: 0, default_on: true, stops: stopsUsed || undefined, map_link: mapLinkFor() || undefined })
               .then(function () { buildPanel(); say('Saved "' + label + '" (' + (stopsUsed ? stopsUsed.join(', ') : 'all stops') + '). Press Edit on the layer to change it. Publish the repo to share it.'); });
           })
           .catch(function (e) { say('Save to tour failed: ' + e.message); });
@@ -3130,7 +3141,7 @@
           row.appendChild(top);
           var sub = document.createElement('div'); sub.className = 'ov-feat-top'; sub.style.marginTop = '4px';
           var kind = pr.text ? 'Text' : (f.geometry.type === 'Polygon' ? 'Polygon' : (f.geometry.type === 'LineString' ? 'Line' : 'Point'));
-          var info = document.createElement('span'); info.className = 'ov-meas'; info.style.flex = '1'; info.textContent = mTxt ? (kind + ': ' + mTxt) : kind;
+          var info = document.createElement('span'); info.className = 'ov-meas'; info.style.flex = '1'; info.textContent = (mTxt ? (kind + ': ' + mTxt) : kind) + (pr.only_stops && pr.only_stops.length ? ' · only at ' + pr.only_stops.map(stopName).join(', ') : '');
           [info, z, ed, del].forEach(function (x) { sub.appendChild(x); });
           row.appendChild(sub);
           if (featOpen.indexOf(f) >= 0) {
@@ -3153,7 +3164,15 @@
               var l3 = document.createElement('span'); l3.textContent = 'size';
               [col, l3, fz].forEach(function (x) { st.appendChild(x); });
             } else [col, l1, fl, l2, wd].forEach(function (x) { st.appendChild(x); });
-            row.appendChild(nt); row.appendChild(st);
+            var ol2 = document.createElement('label'); ol2.className = 'ov-row'; ol2.style.fontSize = '12px';
+            var oc = document.createElement('input'); oc.type = 'checkbox'; oc.checked = !!(pr.only_stops && pr.only_stops.length);
+            oc.addEventListener('change', function () {
+              if (oc.checked) { var sid = (pr._from && pr._from.stop) || (pending.L && pending.L.stop); if (sid) pr.only_stops = [sid]; else oc.checked = false; }
+              else delete pr.only_stops;
+              rebuildDrawn(); renderList();
+            });
+            var ot = document.createElement('span'); ot.textContent = 'Only show at the stop it was placed on'; ol2.appendChild(oc); ol2.appendChild(ot);
+            row.appendChild(nt); row.appendChild(st); row.appendChild(ol2);
           }
           return row;
         }
@@ -3267,7 +3286,7 @@
         rd.readAsText(file);
       }
       // Moves a saved layer's shapes into the editable list. Saving again writes the same file (and stops) back.
-      var editing = null, saveNameVal = 'Drawing', saveScopeVal = 'all';
+      var editing = null, saveNameVal = 'Drawing', saveScopeVal = 'this';
       function editLayer(layer) {
         if (!layer || !layer.raw) return;
         var start = drawn.length;
@@ -3280,7 +3299,7 @@
         }
         var ix = layers.indexOf(layer); if (ix >= 0) layers.splice(ix, 1);
         var m = /([^\/]+)\.geojson$/i.exec(layer.url || '');
-        editing = { name: m ? m[1] : 'drawn', url: layer.url, stops: layer.stops || null, label: layer.label || (m ? m[1] : 'Drawing') };
+        editing = { name: m ? m[1] : 'drawn', url: layer.url, stops: layer.stops || null, label: layer.label || (m ? m[1] : 'Drawing'), map_link: layer.map_link || null };
         saveNameVal = editing.label; saveScopeVal = editing.stops ? 'pick' : 'all'; pickStops = editing.stops ? editing.stops.slice() : [];
         rebuildDrawn(); buildPanel();
         say('Editing "' + editing.label + '". Change the shapes, then press Save to tour.');
@@ -3293,7 +3312,41 @@
         if (!l.stops || !l.stops.length) return 'All stops';
         var nm = l.stops.map(stopName); return nm.length > 4 ? nm.slice(0, 3).join(', ') + ' +' + (nm.length - 3) + ' more' : nm.join(', ');
       }
-      var pickStops = [];
+      function mapReg() { return window.mapOverlayRegistry || null; }
+      function toggleMapLayer(name, on) {
+        try {
+          var reg = mapReg(), l = reg && reg[name];
+          if (!l || typeof siteMap === 'undefined' || !siteMap) return;
+          if (on && !siteMap.hasLayer(l)) siteMap.addLayer(l);
+          if (!on && siteMap.hasLayer(l)) siteMap.removeLayer(l);
+        } catch (e) { /* map not ready */ }
+      }
+      function mapToggled(name, on) {
+        var changed = false;
+        layers.forEach(function (l) { if (l.map_link === name && l.visible !== on) { l.visible = on; changed = true; } });
+        if (changed) { refresh(); buildPanel(); }
+      }
+      function syncFromMap() {
+        var reg = mapReg(); if (!reg) return;
+        var changed = false;
+        layers.forEach(function (l) { if (l.map_link && reg[l.map_link]) { var on = !!reg[l.map_link]._map; if (l.visible !== on) { l.visible = on; changed = true; } } });
+        if (changed) { refresh(); buildPanel(); }
+      }
+      var pickStops = [], layerTypeOpen = {};
+      function layerType(l) {
+        var k = {}; (l.items || []).forEach(function (it) { var t = it.kind === 'point' ? (it.props && it.props.text ? 'text' : 'point') : it.kind; k[t] = 1; });
+        var ks = Object.keys(k); if (ks.length !== 1) return 'Mixed';
+        return ks[0] === 'poly' ? 'Polygons' : ks[0] === 'line' ? 'Lines' : ks[0] === 'text' ? 'Text' : 'Points';
+      }
+      function persistLayer(layer, fields) {
+        try { fetch('/__set_pano_overlay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ url: layer.url }, fields)) }); } catch (e) { /* preview only */ }
+      }
+      function stopIcon(o) {
+        try {
+          var p = o.overview ? HOME_PATH : o.platform === 'aerial' ? AIRPLANE_PATH : o.platform === 'float' ? BOAT_PATH : o.kind === 'pdf' ? DOC_PATH : null;
+          return p ? stopIconSvg(p, 13, 'stop type') : '';
+        } catch (e) { return ''; }
+      }
       var openSec = { layers: true, draw: true, shapes: true, adv: false, save: true };
       function openSecDefault() { if (openSec.adv === undefined) openSec.adv = false; }
       try { var _o = JSON.parse(localStorage.getItem('panoOverlaySections') || 'null'); if (_o) Object.assign(openSec, _o); } catch (e) { /* storage unavailable */ }
@@ -3331,6 +3384,8 @@
           });
           dc.appendChild(lv);
         }
+        statusEl = document.createElement('div'); statusEl.className = 'ov-help'; statusEl.style.color = '#9fe'; statusEl.textContent = '';
+        dc.appendChild(statusEl);
         // Add from a map layer (the same list as the minimap Map Layers button)
         var ac = card('Add from a map layer');
         var mapOv = [];
@@ -3382,6 +3437,10 @@
             mkb('All', function () { pickStops = ops.map(function (o) { return o.site_id; }); drawPick(); });
             mkb('None', function () { pickStops = []; drawPick(); });
             mkb('This stop', function () { var p = pending.L; pickStops = p ? [p.stop] : []; drawPick(); });
+            function addWhere(fn) { ops.forEach(function (o) { if (fn(o) && !pickStops.some(function (x) { return normId(x) === normId(o.site_id); })) pickStops.push(o.site_id); }); drawPick(); }
+            mkb('+ Overviews', function () { addWhere(function (o) { return !!o.overview; }); });
+            mkb('+ Drone', function () { addWhere(function (o) { return !o.overview && o.platform === 'aerial'; }); });
+            mkb('+ Ground', function () { addWhere(function (o) { return !o.overview && o.platform !== 'aerial' && o.platform !== 'float' && o.kind !== 'pdf'; }); });
             pk.appendChild(rw);
             var rg = document.createElement('div'); rg.className = 'ov-btnrow'; rg.style.alignItems = 'center';
             var fa = document.createElement('select'), fb = document.createElement('select');
@@ -3395,8 +3454,9 @@
               var r = document.createElement('label'); r.className = 'ov-row'; r.style.padding = '1px 0';
               var c = document.createElement('input'); c.type = 'checkbox'; c.checked = pickStops.some(function (x) { return normId(x) === normId(o.site_id); });
               c.addEventListener('change', function () { pickStops = pickStops.filter(function (x) { return normId(x) !== normId(o.site_id); }); if (c.checked) pickStops.push(o.site_id); cnt.textContent = pickStops.length + ' of ' + ops.length + ' stops selected'; });
+              var ic = document.createElement('span'); ic.style.cssText = 'width:15px;display:inline-flex;justify-content:center;'; ic.innerHTML = stopIcon(o);
               var t = document.createElement('span'); t.textContent = (i + 1) + '. ' + (o.display_name || o.site_id);
-              r.appendChild(c); r.appendChild(t); bx.appendChild(r);
+              r.appendChild(c); r.appendChild(ic); r.appendChild(t); bx.appendChild(r);
             });
             pk.appendChild(bx);
             var cnt = document.createElement('div'); cnt.className = 'ov-meas'; cnt.textContent = pickStops.length + ' of ' + ops.length + ' stops selected'; pk.appendChild(cnt);
@@ -3410,20 +3470,17 @@
           sb.addEventListener('click', function () { saveToTour(nb, sc.value); });
           vc.appendChild(sb);
         }
-        statusEl = document.createElement('div'); statusEl.className = 'ov-help'; statusEl.style.color = '#9fe';
-        statusEl.textContent = '';
-        host.appendChild(statusEl);
       }
       // Saved layers, file tools and settings, below the drawing steps
       function buildLowerSections(host, here, withEdit, layersOnly) {
-        var have = layers.filter(function (l) { return ((l.items && l.items.length) || l._drawn) && (withEdit ? !(l._drawn && onLocalPreviewHost) : here(l)); });
+        var have = layers.filter(function (l) { return ((l.items && l.items.length) || l._drawn) && (!l._drawn && (withEdit ? true : here(l))); });
         if (have.length) {
           var lc = document.createElement('div'); lc.className = 'ov-card';
-          var h = document.createElement('h4'); h.textContent = withEdit ? 'All saved layers in this tour' : 'Saved layers on this stop'; lc.appendChild(h);
-          have.forEach(function (layer) {
+          var h = document.createElement('h4'); h.textContent = withEdit ? 'All saved layers in this tour' : 'Layers on this photo'; lc.appendChild(h);
+          function addRow(layer, into) {
             var row = document.createElement('label'); row.className = 'ov-row';
             var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!layer.visible;
-            cb.addEventListener('change', function () { layer.visible = cb.checked; refresh(); });
+            cb.addEventListener('change', function () { layer.visible = cb.checked; refresh(); if (layer.map_link) toggleMapLayer(layer.map_link, cb.checked); });
             var sw = document.createElement('span'); sw.className = 'ov-swatch'; sw.style.background = layer.color || '#ffcc00';
             var tx = document.createElement('span'); tx.textContent = layer.label || layer.url; tx.style.flex = '1';
             row.appendChild(cb); row.appendChild(sw); row.appendChild(tx);
@@ -3435,7 +3492,35 @@
               eb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); editLayer(layer); });
               row.appendChild(eb);
             }
-            lc.appendChild(row); if (stopsLine) lc.appendChild(stopsLine);
+            into.appendChild(row); if (stopsLine) into.appendChild(stopsLine);
+            var ol = document.createElement('div'); ol.className = 'ov-meas'; ol.style.cssText = 'margin-left:44px;display:flex;gap:12px;flex-wrap:wrap;';
+            function opt(txt, checked, fn, tip) { var l = document.createElement('label'); l.style.cssText = 'cursor:pointer;display:flex;align-items:center;gap:4px;'; l.title = tip || ''; var c = document.createElement('input'); c.type = 'checkbox'; c.checked = checked; c.addEventListener('change', function () { fn(c.checked); }); var t = document.createElement('span'); t.textContent = txt; l.appendChild(c); l.appendChild(t); ol.appendChild(l); }
+            var persist = withEdit && onLocalPreviewHost && !layer._drawn;
+            opt('Labels', layer.labels !== false, function (v) { layer.labels = v; refresh(); if (persist) persistLayer(layer, { labels: v }); }, 'Show the names and measurements of this layer in the photo');
+            if (persist) opt('Show on load', layer.default_on !== false && layer.default_on !== 0, function (v) { layer.default_on = v; persistLayer(layer, { default_on: v }); }, 'Whether this layer is switched on when the tour opens');
+            if (persist && mapReg()) {
+              var lk = document.createElement('label'); lk.style.cssText = 'display:flex;align-items:center;gap:4px;width:100%;';
+              var lt = document.createElement('span'); lt.textContent = 'Minimap layer:';
+              var ls = document.createElement('select'); ls.style.cssText = 'flex:1;min-width:0;background:#0e1b33;color:#fff;border:1px solid #019fc4;border-radius:3px;padding:2px;font-size:11px;';
+              var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'not linked'; ls.appendChild(o0);
+              Object.keys(mapReg()).forEach(function (n) { var op = document.createElement('option'); op.value = n; op.textContent = n; ls.appendChild(op); });
+              ls.value = layer.map_link || '';
+              ls.addEventListener('change', function () { layer.map_link = ls.value || undefined; persistLayer(layer, { map_link: ls.value }); if (layer.map_link) syncFromMap(); });
+              lk.title = 'Link this layer to a minimap layer so one checkbox controls both';
+              lk.appendChild(lt); lk.appendChild(ls); ol.appendChild(lk);
+            }
+            into.appendChild(ol);
+          }
+          var TYPES = ['Polygons', 'Lines', 'Points', 'Text', 'Mixed'], byType = {};
+          have.forEach(function (l) { var t = layerType(l); (byType[t] = byType[t] || []).push(l); });
+          TYPES.forEach(function (t) {
+            var arr = byType[t]; if (!arr) return;
+            var open = layerTypeOpen[t] !== false;
+            var gh = document.createElement('div'); gh.style.cssText = 'display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:bold;margin:6px 0 2px;font-size:12px;';
+            gh.innerHTML = '<span>' + (open ? '▾' : '▸') + '</span><span>' + t + '</span><span style="color:#9ff3ff;font-weight:normal;">' + arr.length + '</span>';
+            gh.addEventListener('click', function () { layerTypeOpen[t] = !open; buildPanel(); });
+            lc.appendChild(gh);
+            if (open) arr.forEach(function (l) { addRow(l, lc); });
           });
           var orow = document.createElement('div'); orow.className = 'ov-opacity'; orow.innerHTML = '<span>Opacity</span>';
           var sl = document.createElement('input'); sl.type = 'range'; sl.min = '0.2'; sl.max = '1'; sl.step = '0.05'; sl.value = String(globalOpacity);
@@ -3486,7 +3571,8 @@
           return r.json();
         }).then(function (gj) {
           layer.raw = gj;
-          layer.items = parseGeoJson(gj);
+          layer.items = parseGeoJson(gj); layer.proj = {};
+          if (layer.map_link) { try { syncFromMap(); } catch (e) { /* map not ready */ } }
           buildPanel();
           refresh();
         }).catch(function () {
@@ -3578,8 +3664,7 @@
           body.appendChild(nt);
           btnRow([['Open Overlays tab', function () { var tb = document.querySelector('.edit-tab[data-tab="overlay-group"]'); if (tb) tb.click(); }]], body);
         } else {
-          buildDrawSections(body);
-          buildLowerSections(body, here, true, false);
+          buildLowerSections(body, here, false, true);
         }
         hint = document.createElement('div');
         hint.className = 'ov-hint';
@@ -3590,7 +3675,7 @@
 
       return { attach: function (s, v, e) { return attach(s, v, e); }, setPose: setPose, refresh: refresh, load: load,
                paint: function (side, ctx, w, h, ls) { var sd = sides[side]; if (sd && sd.pose) { try { drawCore(sd, side, ctx, w, h, ls || 1); } catch (e) { /* skip overlay */ } } },
-               addLayer: addLayer, _doMatch: doMatch, _setDrawn: function (a) { drawn = a; }, _say: function () { return statusEl; }, _pick: pickAt, _edit: editLayer, _drawn: function () { return drawn; }, _hit: groundHit, setHeading: function (stop, h) { var p = pending.L; if (!p || !(h >= 0) || (stop && p.stop && p.stop !== stop) || Math.abs(p.heading - h) < 1e-9) return; pending.L = Object.assign({}, p, { heading: h }); if (sides.L) sides.L.pose = pending.L; refresh(); }, _snap: snapToTerrain, _rest: addFromRest, _terrain: function () { return { corr: altCorr }; }, _meas: measureFeature, _layers: layers, _parse: parseGeoJson, _project: projectLayer };
+               addLayer: addLayer, _doMatch: doMatch, _setDrawn: function (a) { drawn = a; }, _say: function () { return statusEl; }, _pick: pickAt, _edit: editLayer, _drawn: function () { return drawn; }, _hit: groundHit, setHeading: function (stop, h) { var p = pending.L; if (!p || !(h >= 0) || (stop && p.stop && p.stop !== stop) || Math.abs(p.heading - h) < 1e-9) return; pending.L = Object.assign({}, p, { heading: h }); if (sides.L) sides.L.pose = pending.L; refresh(); }, _snap: snapToTerrain, mapToggled: mapToggled, syncFromMap: syncFromMap, _rebuild: function () { rebuildDrawn(); }, _rest: addFromRest, _terrain: function () { return { corr: altCorr }; }, _meas: measureFeature, _layers: layers, _parse: parseGeoJson, _project: projectLayer };
     })();
     function currentStopId() {
       var t = null;
@@ -7265,6 +7350,11 @@
         });
         if (Object.keys(overlayLayers).length) {
           insetLayersControl = L.control.layers(null, overlayLayers, { collapsed: true }).addTo(siteMap);
+          // The 360 overlay layers can be linked to these by name, so one checkbox drives both views.
+          window.mapOverlayRegistry = overlayLayers;
+          siteMap.on('overlayadd', function (e) { try { PanoOverlay.mapToggled(e.name, true); } catch (x) { /* overlay engine not ready */ } });
+          siteMap.on('overlayremove', function (e) { try { PanoOverlay.mapToggled(e.name, false); } catch (x) { /* overlay engine not ready */ } });
+          try { PanoOverlay.syncFromMap(); } catch (x) { /* overlay engine not ready */ }
         }
       }
       try { addTerrainLayersToInset(); } catch (e) { console.error('Terrain layers', e); }

@@ -19,27 +19,8 @@
         "dji_20261020114349_0006_d",
         "dji_20261020113924_0003_d",
         "dji_20261020114745_0008_d"
-      ]
-    },
-    {
-      "label": "Parcels",
-      "url": "overlays/parcels.geojson",
-      "color": "#ffcc00",
-      "fill": 0.25,
-      "width": 3,
-      "max_dist": 1000,
-      "z_offset": 0,
-      "default_on": true,
-      "stops": [
-        "dji_20261020132304_0003_d",
-        "dji_20261020132122_0001_d",
-        "dji_20261020113648_0001_d",
-        "dji_20261020113814_0002_d",
-        "dji_20261020114054_0004_d",
-        "dji_20261020114349_0006_d",
-        "dji_20261020113924_0003_d",
-        "dji_20261020114745_0008_d"
-      ]
+      ],
+      "labels": true
     },
     {
       "label": "Text",
@@ -49,7 +30,16 @@
       "width": 3,
       "max_dist": 1000,
       "z_offset": 0,
-      "default_on": true
+      "default_on": false,
+      "stops": [
+        "dji_20261020132304_0003_d",
+        "dji_20261020132122_0001_d",
+        "dji_20261020114521_0007_d",
+        "dji_20261020114349_0006_d",
+        "dji_20261020114054_0004_d",
+        "dji_20261020113814_0002_d"
+      ],
+      "labels": true
     },
     {
       "label": "Text for WSE",
@@ -62,7 +52,29 @@
       "default_on": true,
       "stops": [
         "img_20261014_110835_00_091"
-      ]
+      ],
+      "labels": true
+    },
+    {
+      "label": "Parcels",
+      "url": "overlays/parcels.geojson",
+      "color": "#ffcc00",
+      "fill": 0.25,
+      "width": 3,
+      "max_dist": 1000,
+      "z_offset": 0,
+      "default_on": false,
+      "stops": [
+        "dji_20261020132304_0003_d",
+        "dji_20261020132122_0001_d",
+        "dji_20261020113648_0001_d",
+        "dji_20261020113814_0002_d",
+        "dji_20261020114054_0004_d",
+        "dji_20261020114349_0006_d",
+        "dji_20261020113924_0003_d",
+        "dji_20261020114745_0008_d"
+      ],
+      "labels": false
     }
   ]
 }

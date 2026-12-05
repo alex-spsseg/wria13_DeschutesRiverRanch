@@ -1,0 +1,30 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "WSE = 415.4ft",
+        "note": "",
+        "date": "2026-12-05",
+        "text": true,
+        "font-size": 16,
+        "stroke": "#ffffff",
+        "from_stop": "img_20261014_110835_00_091",
+        "from_lat": 46.8472264299956,
+        "from_lng": -122.58694990997942,
+        "from_alt": 118,
+        "from_heading": 4.381282119430409,
+        "from_height": 1.7
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.58663180086126,
+          46.84733957468181,
+          127.23510399929239
+        ]
+      }
+    }
+  ]
+}

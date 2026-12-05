@@ -1,0 +1,33 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "BDA Pond",
+        "note": "",
+        "date": "2026-12-05",
+        "text": true,
+        "font-size": 20,
+        "stroke": "#ffffff",
+        "fill-opacity": 0.25,
+        "stroke-width": 3,
+        "fill": "#ffffff",
+        "from_stop": "dji_20261020132122_0001_d",
+        "from_lat": 46.84499075,
+        "from_lng": -122.58824444444444,
+        "from_alt": 242.98,
+        "from_heading": 16.7,
+        "from_height": 135.49
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -122.58675015097919,
+          46.847239832721996,
+          126.99594885837747
+        ]
+      }
+    }
+  ]
+}

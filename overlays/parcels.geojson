@@ -6,10 +6,10 @@
       "properties": {
         "group": "Thurston County Parcel Data",
         "name": "RON SMITH FARMS LLC",
-        "stroke": "#ffcc00",
-        "fill": "#ffcc00",
-        "fill-opacity": 0.06,
-        "stroke-width": 2
+        "stroke": "#ff6600",
+        "fill": "#ff6600",
+        "fill-opacity": 0.15,
+        "stroke-width": 3
       },
       "geometry": {
         "type": "Polygon",
@@ -252,10 +252,10 @@
       "properties": {
         "group": "Thurston County Parcel Data",
         "name": "CITY OF LACEY",
-        "stroke": "#ffcc00",
-        "fill": "#ffcc00",
+        "stroke": "#a2fe71",
+        "fill": "#a2fe71",
         "fill-opacity": 0.06,
-        "stroke-width": 2
+        "stroke-width": 5
       },
       "geometry": {
         "type": "Polygon",

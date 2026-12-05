@@ -20,7 +20,8 @@
         "dji_20261020113924_0003_d",
         "dji_20261020114745_0008_d"
       ],
-      "labels": true
+      "labels": true,
+      "map_link": "New Beaver Dam Extent"
     },
     {
       "label": "Text",
@@ -58,12 +59,12 @@
     {
       "label": "Parcels",
       "url": "overlays/parcels.geojson",
-      "color": "#ffcc00",
+      "color": "#ff6600",
       "fill": 0.25,
       "width": 3,
       "max_dist": 1000,
       "z_offset": 0,
-      "default_on": false,
+      "default_on": true,
       "stops": [
         "dji_20261020132304_0003_d",
         "dji_20261020132122_0001_d",
@@ -74,7 +75,7 @@
         "dji_20261020113924_0003_d",
         "dji_20261020114745_0008_d"
       ],
-      "labels": false
+      "map_link": "Thurston County Parcel Data"
     }
   ]
 }

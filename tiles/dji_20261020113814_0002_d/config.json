@@ -173,5 +173,6 @@
   "platform": "aerial",
   "alt_checked": true,
   "alt": 135.27,
-  "rel_alt": 27.79
+  "rel_alt": 27.79,
+  "assets_base": "https://pub-f83252282dea4a2a827efeea248a20ba.r2.dev/wria13_DeschutesRiverRanch/tiles/dji_20261020113814_0002_d/"
 }

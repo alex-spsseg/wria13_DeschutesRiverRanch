@@ -50,5 +50,6 @@
   ],
   "heading_confirmed": true,
   "alt_checked": true,
-  "alt": 118.0
+  "alt": 118.0,
+  "assets_base": "https://pub-f83252282dea4a2a827efeea248a20ba.r2.dev/wria13_DeschutesRiverRanch/tiles/img_20261014_110835_00_091/"
 }

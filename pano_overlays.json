@@ -1,0 +1,68 @@
+{
+  "camera_height": 1.7,
+  "overlays": [
+    {
+      "label": "Beaver Activity Layer",
+      "url": "overlays/beaver_activity_layer.geojson",
+      "color": "#00fbff",
+      "fill": 0.25,
+      "width": 3,
+      "max_dist": 1000,
+      "z_offset": 0,
+      "default_on": true,
+      "stops": [
+        "dji_20261020132304_0003_d",
+        "dji_20261020132122_0001_d",
+        "dji_20261020113648_0001_d",
+        "dji_20261020113814_0002_d",
+        "dji_20261020114054_0004_d",
+        "dji_20261020114349_0006_d",
+        "dji_20261020113924_0003_d",
+        "dji_20261020114745_0008_d"
+      ]
+    },
+    {
+      "label": "Parcels",
+      "url": "overlays/parcels.geojson",
+      "color": "#ffcc00",
+      "fill": 0.25,
+      "width": 3,
+      "max_dist": 1000,
+      "z_offset": 0,
+      "default_on": true,
+      "stops": [
+        "dji_20261020132304_0003_d",
+        "dji_20261020132122_0001_d",
+        "dji_20261020113648_0001_d",
+        "dji_20261020113814_0002_d",
+        "dji_20261020114054_0004_d",
+        "dji_20261020114349_0006_d",
+        "dji_20261020113924_0003_d",
+        "dji_20261020114745_0008_d"
+      ]
+    },
+    {
+      "label": "Text",
+      "url": "overlays/text.geojson",
+      "color": "#ffffff",
+      "fill": 0.25,
+      "width": 3,
+      "max_dist": 1000,
+      "z_offset": 0,
+      "default_on": true
+    },
+    {
+      "label": "Text for WSE",
+      "url": "overlays/text_for_wse_img_20261014_110835_00_091.geojson",
+      "color": "#ffffff",
+      "fill": 0.25,
+      "width": 3,
+      "max_dist": 1000,
+      "z_offset": 0,
+      "default_on": true,
+      "stops": [
+        "img_20261014_110835_00_091"
+      ]
+    }
+  ]
+}

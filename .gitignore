@@ -82,3 +82,17 @@ tiles/img_20261229_120608_00_439/*
 tiles/img_20261229_122231_00_440/*
 !tiles/img_20261229_122231_00_440/config.json
 !tiles/img_20261229_122231_00_440/hotspot_images/
+# Heavy files hosted on Cloudflare R2 (the viewer reads them from assets_base in each config.json)
+tiles/img_1996/*
+!tiles/img_1996/config.json
+!tiles/img_1996/hotspot_images/
+# Heavy files hosted on Cloudflare R2 (the viewer reads them from assets_base in each config.json)
+tiles/img_2002/*
+!tiles/img_2002/config.json
+!tiles/img_2002/hotspot_images/
+tiles/img_5660/*
+!tiles/img_5660/config.json
+!tiles/img_5660/hotspot_images/
+tiles/img_5662/*
+!tiles/img_5662/config.json
+!tiles/img_5662/hotspot_images/

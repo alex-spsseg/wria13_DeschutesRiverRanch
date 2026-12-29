@@ -1,0 +1,91 @@
+{
+  "name": "Site Visit (622 cfs)",
+  "sites": [
+    {
+      "site_id": "img_20261229_103754_00_436",
+      "display_name": "BDA Pond",
+      "lat": 46.84723744,
+      "lng": -122.58694991,
+      "alt": 128.6
+    },
+    {
+      "site_id": "img_20261229_103534_00_435",
+      "display_name": "Spring BDA",
+      "lat": 46.846815,
+      "lng": -122.58662375,
+      "alt": 128.45
+    },
+    {
+      "site_id": "img_20261229_111155_00_437",
+      "display_name": "Upper Beaver Pond",
+      "lat": 46.84790335,
+      "lng": -122.58445948,
+      "alt": 133.42
+    },
+    {
+      "site_id": "img_20261229_115958_00_438",
+      "display_name": "Deschutes Confluence",
+      "lat": 46.84555152,
+      "lng": -122.59696662,
+      "alt": 126.29
+    },
+    {
+      "site_id": "img_20261229_120608_00_439",
+      "display_name": "View from Bridge",
+      "lat": 46.84610908333334,
+      "lng": -122.59528349997991,
+      "alt": 127.77
+    },
+    {
+      "site_id": "img_20261229_122231_00_440",
+      "display_name": "Beaver Activity by Spring Channel",
+      "lat": 46.84698474,
+      "lng": -122.5944192,
+      "alt": 125.47
+    },
+    {
+      "site_id": "img_20261229_103045_00_434",
+      "display_name": "Wildlife Camera Location",
+      "lat": 46.84394937507167,
+      "lng": -122.5860005,
+      "alt": 130.75
+    }
+  ],
+  "basemap_type": "xyz_tile",
+  "basemap_url": "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
+  "overlays": [
+    {
+      "label": "New Beaver Dam Extent",
+      "url": "https://services7.arcgis.com/buuvDFFARQiOEbVZ/arcgis/rest/services/20261020_NewBeaverDamOnSpringCreek_extent/FeatureServer/0",
+      "opacity": 0.25,
+      "default_on": true,
+      "type": "feature",
+      "popup": true
+    },
+    {
+      "label": "Thurston County Parcel Data",
+      "url": "https://tconline.co.thurston.wa.us/server/rest/services/Common_Layers/Parcels/FeatureServer/4",
+      "opacity": 0.5,
+      "default_on": false,
+      "type": "feature",
+      "popup": true
+    },
+    {
+      "label": "Ortho (10/20/2026)",
+      "url": "https://tiles.arcgis.com/tiles/buuvDFFARQiOEbVZ/arcgis/rest/services/DRR_20261020_ortho_24cfs/MapServer/tile/{z}/{y}/{x}",
+      "opacity": 1.0,
+      "default_on": true,
+      "type": "tile"
+    },
+    {
+      "label": "Ortho (4/3/2025)",
+      "url": "https://tiles.arcgis.com/tiles/buuvDFFARQiOEbVZ/arcgis/rest/services/DRR_Ortho_20250403_pix4d/MapServer/tile/{z}/{y}/{x}",
+      "opacity": 1.0,
+      "default_on": true,
+      "type": "tile"
+    }
+  ],
+  "forward_label": "",
+  "backward_label": "",
+  "field_visit_date": "2026-12-29"
+}

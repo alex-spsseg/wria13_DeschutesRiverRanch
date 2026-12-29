@@ -1,0 +1,32 @@
+{
+  "mode": "single",
+  "format": "raw",
+  "yaw_1": 1.6255407539895084,
+  "pitch_1": 0.23554318373880004,
+  "yaw_2": 0.0,
+  "pitch_2": 0.0,
+  "lat": 46.84723744,
+  "lng": -122.58694991,
+  "label_1": "IMG_20261229_103754_00_436 (2026/12/29)",
+  "label_2": "",
+  "autorotate": false,
+  "hotspots_1": [],
+  "hotspots_2": [],
+  "levels_1": [],
+  "levels_2": [],
+  "pin_style": "dot",
+  "basemap_type": "esri_tile_sp",
+  "basemap_url": "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
+  "mobile_1": 5000,
+  "mobile_2": 0,
+  "heading_offset": 345.45456710057135,
+  "overlays": [],
+  "assets_base": "https://photos.spsseg.xyz/wria13/deschutesriverranch/tiles/img_20261229_103754_00_436/",
+  "alt_checked": true,
+  "alt": 128.6,
+  "gps_original": [
+    46.847248999870956,
+    -122.58695242858145
+  ],
+  "heading_confirmed": true
+}

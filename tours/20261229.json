@@ -9,6 +9,13 @@
       "alt": 128.6
     },
     {
+      "site_id": "img_1996",
+      "display_name": "Beaver Deceiver (DS)",
+      "lat": 46.84784444444445,
+      "lng": -122.58464722222222,
+      "alt": 129.01
+    },
+    {
       "site_id": "img_20261229_103534_00_435",
       "display_name": "Spring BDA",
       "lat": 46.846815,
@@ -42,6 +49,27 @@
       "lat": 46.84698474,
       "lng": -122.5944192,
       "alt": 125.47
+    },
+    {
+      "site_id": "img_2002",
+      "display_name": "DS View of Beaver Dam",
+      "lat": 46.84694722222223,
+      "lng": -122.59438333333333,
+      "alt": 125.41
+    },
+    {
+      "site_id": "img_5662",
+      "display_name": "Beaver Pond",
+      "lat": 46.84700277777778,
+      "lng": -122.59448888888889,
+      "alt": 127.6
+    },
+    {
+      "site_id": "img_5660",
+      "display_name": "Beaver Pond",
+      "lat": 46.84700277777778,
+      "lng": -122.59454444444444,
+      "alt": 127.63
     },
     {
       "site_id": "img_20261229_103045_00_434",

@@ -6,5 +6,5 @@ Live site: [All tours](https://alex-spsseg.github.io/wria13_DeschutesRiverRanch/
 
 ## Tours
 
-- [Site Visit (622 cfs)](https://alex-spsseg.github.io/wria13_DeschutesRiverRanch/index.html?tour=20261229) (visited 2026-12-29, 7 stops)
+- [Site Visit (622 cfs)](https://alex-spsseg.github.io/wria13_DeschutesRiverRanch/index.html?tour=20261229) (visited 2026-12-29, 11 stops)
 - [Deschutes River Ranch Site Visit (24.3cfs)](https://alex-spsseg.github.io/wria13_DeschutesRiverRanch/index.html?tour=20261014) (visited 2026-10-14, 20 stops)
